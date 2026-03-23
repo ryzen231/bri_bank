@@ -14,19 +14,55 @@ class HomeScreen extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: AppColors.backgroundGray,
+        
+        // --- WIDGET BARU: Tombol QRIS & Navigasi Bawah ---
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {},
+          backgroundColor: AppColors.primaryBlueBrimo,
+          shape: const CircleBorder(),
+          elevation: 2,
+          child: const Icon(Icons.qr_code_scanner, color: Colors.white, size: 28),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        bottomNavigationBar: BottomAppBar(
+          color: Colors.white,
+          shape: const CircularNotchedRectangle(),
+          notchMargin: 6.0,
+          child: SizedBox(
+            height: 60,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildNavItem(Icons.home, 'Home', AppColors.primaryBlueBrimo),
+                _buildNavItem(Icons.receipt_long, 'Mutasi', Colors.grey),
+                const SizedBox(width: 40), // Ruang untuk QRIS
+                _buildNavItem(Icons.mail_outline, 'Aktivitas', Colors.grey),
+                _buildNavItem(Icons.person_outline, 'Akun', Colors.grey),
+              ],
+            ),
+          ),
+        ),
+        // --------------------------------------------------
+
         body: SingleChildScrollView(
           child: Column(
             children: [
               _buildBlueHeader(),
               
-              // Widget Kotak Menu Utama dipanggil di sini dengan efek naik ke atas
               Transform.translate(
                 offset: const Offset(0, -20),
-                child: _buildMainMenu(),
+                child: Column(
+                  children: [
+                    _buildMainMenu(),
+                    const SizedBox(height: 15),
+                    
+                    // --- WIDGET BARU: Promo Spesial Untukmu ---
+                    _buildPromoSection(),
+                    
+                    const SizedBox(height: 80), // Jarak aman dari navigasi bawah
+                  ],
+                ),
               ),
-              
-              // Ruang kosong untuk Tahap 4 nanti
-              const SizedBox(height: 20),
             ],
           ),
         ),
@@ -34,13 +70,88 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // --- WIDGET HEADER DARI TAHAP 2 ---
+  // Navigasi Bawah
+  Widget _buildNavItem(IconData icon, String label, Color color) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: color, size: 24),
+        const SizedBox(height: 4),
+        Text(label, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w500)),
+      ],
+    );
+  }
+
+  // --- WIDGET PROMO TAHAP 4 ---
+  Widget _buildPromoSection() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: const [
+              Text('Spesial Untukmu', style: TextStyle(color: AppColors.primaryDarkBlue, fontSize: 16, fontWeight: FontWeight.bold)),
+              Text('Lihat Lebih', style: TextStyle(color: AppColors.primaryBlueBrimo, fontSize: 12, fontWeight: FontWeight.w500)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 15),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          clipBehavior: Clip.none,
+          child: Row(
+            children: [
+              // Banner Dummy 1
+              Container(
+                width: 280,
+                height: 130,
+                decoration: BoxDecoration(
+                  color: Colors.blue[100],
+                  borderRadius: BorderRadius.circular(15),
+                  image: const DecorationImage(
+                    image: NetworkImage('https://via.placeholder.com/280x130/FFF9C4/005b9f?text=Promo+BRImo+1'), 
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    gradient: LinearBindingGradient(colors: [Colors.black54, Colors.transparent]),
+                  ),
+                  padding: const EdgeInsets.all(15),
+                  alignment: Alignment.bottomLeft,
+                  child: const Text('Transaksi Terus Berhadiah', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                ),
+              ),
+              const SizedBox(width: 15),
+              // Banner Dummy 2
+              Container(
+                width: 280,
+                height: 130,
+                decoration: BoxDecoration(
+                  color: Colors.orange[100],
+                  borderRadius: BorderRadius.circular(15),
+                  image: const DecorationImage(
+                    image: NetworkImage('https://via.placeholder.com/280x130/BBDEFB/005b9f?text=Promo+BRImo+2'),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // --- KODE DARI TAHAP SEBELUMNYA ---
   Widget _buildBlueHeader() {
     return Container(
-      padding: const EdgeInsets.only(top: 50, left: 20, right: 20, bottom: 60), // Bottom diperbesar agar kotak putih bisa menimpa
-      decoration: const BoxDecoration(
-        color: AppColors.primaryBlueBrimo,
-      ),
+      padding: const EdgeInsets.only(top: 50, left: 20, right: 20, bottom: 60),
+      decoration: const BoxDecoration(color: AppColors.primaryBlueBrimo),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -111,10 +222,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryDarkBlue,
-                  borderRadius: BorderRadius.circular(15),
-                ),
+                decoration: BoxDecoration(color: AppColors.primaryDarkBlue, borderRadius: BorderRadius.circular(15)),
                 child: Row(
                   children: [
                     SizedBox(
@@ -123,15 +231,8 @@ class HomeScreen extends StatelessWidget {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          CircularProgressIndicator(
-                            value: 0.0,
-                            strokeWidth: 8,
-                            backgroundColor: Colors.white.withOpacity(0.2),
-                          ),
-                          Align(
-                            alignment: Alignment.topCenter,
-                            child: Container(width: 12, height: 12, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
-                          ),
+                          CircularProgressIndicator(value: 0.0, strokeWidth: 8, backgroundColor: Colors.white.withOpacity(0.2)),
+                          Align(alignment: Alignment.topCenter, child: Container(width: 12, height: 12, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle))),
                           Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: const [
@@ -165,12 +266,7 @@ class HomeScreen extends StatelessWidget {
               Positioned(
                 bottom: -15,
                 right: 20,
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: const BoxDecoration(color: AppColors.accentOrange, shape: BoxShape.circle),
-                  child: const Icon(Icons.add, color: Colors.white),
-                ),
+                child: Container(width: 40, height: 40, decoration: const BoxDecoration(color: AppColors.accentOrange, shape: BoxShape.circle), child: const Icon(Icons.add, color: Colors.white)),
               ),
             ],
           ),
@@ -179,25 +275,13 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // --- WIDGET BARU TAHAP 3 ---
   Widget _buildMainMenu() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            offset: Offset(0, 5),
-          ),
-        ],
-      ),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15), boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 5))]),
       child: Column(
         children: [
-          // Baris Ikon Pertama
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -209,7 +293,6 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          // Baris Ikon Kedua
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -225,34 +308,26 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // Template Ikon Menu
   Widget _buildMenuIcon(IconData icon, String label, Color bgColor, Color iconColor) {
     return SizedBox(
       width: 70,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: bgColor,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: iconColor, size: 28),
-          ),
+          Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle), child: Icon(icon, color: iconColor, size: 28)),
           const SizedBox(height: 8),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12, 
-              fontWeight: FontWeight.w500,
-              color: Colors.black87,
-              height: 1.2,
-            ),
-          ),
+          Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.black87, height: 1.2)),
         ],
       ),
+    );
+  }
+
+  // --- Widget LinearBindingGradient (Helper untuk dummy banner) ---
+  LinearGradient LinearBindingGradient({required List<Color> colors}) {
+    return LinearGradient(
+      begin: Alignment.bottomCenter,
+      end: Alignment.topCenter,
+      colors: colors,
     );
   }
 }
